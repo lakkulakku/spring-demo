@@ -21,6 +21,11 @@ func TestEvaluate(t *testing.T) {
 		{name: "negative exponent", expression: "2^-3", want: "0.125"},
 		{name: "negative divisor remainder", expression: "7 % -4", want: "-1"},
 		{name: "decimal remainder", expression: "-7.5 % 4", want: "0.5"},
+		{name: "integer subtraction", expression: "9 - 4", want: "5"},
+		{name: "decimal subtraction", expression: "2.5 - 1", want: "1.5"},
+		{name: "unary plus", expression: "+2.5", want: "2.5"},
+		{name: "remainder signed zero", expression: "4.0 % -2", want: "-0"},
+		{name: "decimal absolute value", expression: "abs(-1.25)", want: "1.25"},
 		{name: "division", expression: "7 / 2", want: "3.5"},
 		{name: "scientific notation", expression: "4.7e-3 * 2200", want: "10.34"},
 		{name: "integer beyond float precision", expression: "2^53 + 1", want: "9007199254740993"},
@@ -80,6 +85,19 @@ func TestEvaluateErrors(t *testing.T) {
 		{name: "integer overflow guard", expression: "2^(2^20)", want: errRange},
 		{name: "float overflow", expression: "exp(1000)", want: errRange},
 		{name: "previous answer unavailable", expression: "ans", message: "아직 이전 계산 결과가 없습니다"},
+		{name: "invalid operand", expression: "[2]", want: errSyntax},
+		{name: "unknown constant", expression: "unknown + 2", message: "알 수 없는 이름"},
+		{name: "invalid function argument", expression: "sin(,)", want: errSyntax},
+		{name: "unclosed call", expression: "sin(30", want: errSyntax},
+		{name: "invalid group contents", expression: "(*2)", want: errSyntax},
+		{name: "literal overflow", expression: "1e400", want: errRange},
+		{name: "integer result overflow", expression: "2^11999 + 2^11999", want: errRange},
+		{name: "integer too large for mixed arithmetic", expression: "fact(200) + 0.5", want: errRange},
+		{name: "natural log domain", expression: "ln(0)", want: errDomain},
+		{name: "integer too large for square root", expression: "sqrt(fact(200))", want: errRange},
+		{name: "integer too large for angle", expression: "sin(fact(200))", want: errRange},
+		{name: "integer too large for inverse angle", expression: "atan(fact(200))", want: errRange},
+		{name: "integer too large for logarithm", expression: "log(2, fact(200))", want: errRange},
 		{name: "input length limit", expression: strings.Repeat("1", 1001), message: "1000바이트 이내"},
 	}
 	for _, tc := range tests {
@@ -95,5 +113,11 @@ func TestEvaluateErrors(t *testing.T) {
 				t.Errorf("evaluate(%q) error = %q, want message containing %q", tc.expression, err, tc.message)
 			}
 		})
+	}
+}
+
+func TestOperateRejectsUnsupportedOperator(t *testing.T) {
+	if _, err := operate("//", number{real: 4}, number{real: 2}); !errors.Is(err, errSyntax) {
+		t.Fatalf("operate with unsupported operator: %v, want %v", err, errSyntax)
 	}
 }

@@ -1,6 +1,10 @@
 package main
 
 import (
+	"bufio"
+	"errors"
+	"io"
+	"os"
 	"strings"
 	"testing"
 )
@@ -37,6 +41,24 @@ func TestRun(t *testing.T) {
 			wantResults: 1,
 		},
 		{
+			name:        "blank input and integer answer retain precision",
+			input:       "\n2^53 + 1\nans - 2^53\nq\n",
+			want:        []string{"결과: 9007199254740993\n", "결과: 1\n"},
+			wantResults: 2,
+		},
+		{
+			name:        "decimal subtraction and multiplication",
+			input:       "-\n2e-1\n0.05\n*\n-1.25\n8\nq\n",
+			want:        []string{"결과: 0.15\n", "결과: -10\n"},
+			wantResults: 2,
+		},
+		{
+			name:        "invalid second operand and exponent overflow",
+			input:       "+\n1\n+-2\n+\n1e1001\n7\nq\n",
+			want:        []string{"두 번째 숫자:", "유효한 숫자를 입력해 주세요.", "계산 가능한 숫자 범위를 벗어났습니다.", "결과: 7\n"},
+			wantResults: 1,
+		},
+		{
 			name:  "quit stops reading",
 			input: "q\n2^5\n",
 			want:  []string{"[DEG] 수식:"},
@@ -45,6 +67,11 @@ func TestRun(t *testing.T) {
 			name:  "EOF during decimal calculation",
 			input: "*\n2\n",
 			want:  []string{"첫 번째 숫자:", "두 번째 숫자:"},
+		},
+		{
+			name:  "EOF before first operand",
+			input: "+\n",
+			want:  []string{"첫 번째 숫자:"},
 		},
 		{
 			name: "EOF at prompt",
@@ -70,5 +97,68 @@ func TestRun(t *testing.T) {
 				rest = after
 			}
 		})
+	}
+}
+
+func TestBasicCalculationRejectsUnsupportedOperator(t *testing.T) {
+	input := bufio.NewScanner(strings.NewReader("4\n2\n"))
+	if _, err := basicCalculation(input, io.Discard, "%"); !errors.Is(err, errSyntax) {
+		t.Fatalf("basicCalculation with unsupported operator: %v, want %v", err, errSyntax)
+	}
+}
+
+type failingReader struct {
+	err error
+}
+
+func (reader failingReader) Read([]byte) (int, error) {
+	return 0, reader.err
+}
+
+func TestRunCommandReportsInputFailure(t *testing.T) {
+	var stderr strings.Builder
+	var exitCodes []int
+	readError := errors.New("input failure")
+	runCommand(failingReader{err: readError}, io.Discard, &stderr, func(code int) {
+		exitCodes = append(exitCodes, code)
+	})
+	if len(exitCodes) != 1 || exitCodes[0] != 1 {
+		t.Errorf("exit codes = %v, want [1]", exitCodes)
+	}
+	if got, want := stderr.String(), "입력을 읽을 수 없습니다: input failure\n"; got != want {
+		t.Errorf("stderr = %q, want %q", got, want)
+	}
+}
+
+func TestMainEntryPoint(t *testing.T) {
+	stdin, err := os.CreateTemp(t.TempDir(), "stdin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stdin.Close()
+	if _, err := stdin.WriteString("2^5\nq\n"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := stdin.Seek(0, io.SeekStart); err != nil {
+		t.Fatal(err)
+	}
+
+	stdout, err := os.CreateTemp(t.TempDir(), "stdout")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stdout.Close()
+
+	originalStdin, originalStdout := os.Stdin, os.Stdout
+	defer func() { os.Stdin, os.Stdout = originalStdin, originalStdout }()
+	os.Stdin, os.Stdout = stdin, stdout
+	main()
+
+	output, err := os.ReadFile(stdout.Name())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(output), "결과: 32\n") {
+		t.Errorf("main output = %q, want result 32", output)
 	}
 }

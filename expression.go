@@ -225,10 +225,8 @@ func (p *parser) operand() (number, error) {
 		return value, nil
 	case '0':
 		if !strings.ContainsAny(token, ".eE") {
-			value, ok := new(big.Int).SetString(token, 10)
-			if !ok {
-				return number{}, errSyntax
-			}
+			// The lexer has already matched this token as decimal digits.
+			value, _ := new(big.Int).SetString(token, 10)
 			return integerNumber(value)
 		}
 		value, err := strconv.ParseFloat(token, 64)

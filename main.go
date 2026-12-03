@@ -123,8 +123,12 @@ func run(reader io.Reader, output io.Writer) error {
 }
 
 func main() {
-	if err := run(os.Stdin, os.Stdout); err != nil {
-		fmt.Fprintln(os.Stderr, "입력을 읽을 수 없습니다:", err)
-		os.Exit(1)
+	runCommand(os.Stdin, os.Stdout, os.Stderr, os.Exit)
+}
+
+func runCommand(input io.Reader, output, errorOutput io.Writer, exit func(int)) {
+	if err := run(input, output); err != nil {
+		fmt.Fprintln(errorOutput, "입력을 읽을 수 없습니다:", err)
+		exit(1)
 	}
 }
