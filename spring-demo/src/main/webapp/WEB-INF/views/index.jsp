@@ -7,6 +7,6 @@
     <title>야옹</title>
 </head>
 <body>
-    <h1>춘식이는 야옹</h1>
+    <h1>춘식이는 멍멍</h1>
 </body>
 </html>
