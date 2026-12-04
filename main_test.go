@@ -59,6 +59,24 @@ func TestRun(t *testing.T) {
 			wantResults: 1,
 		},
 		{
+			name:        "case-insensitive terminal commands",
+			input:       " RAD \nCOS(0)\ncos(0)\n DEG \ncos(60)\n Q \n1 + 1\n",
+			want:        []string{"각도 단위 = 라디안", "지원하지 않는 함수", "결과: 1\n", "각도 단위 = 도", "결과: 0.5\n"},
+			wantResults: 2,
+		},
+		{
+			name:        "compound syntax failure retains the earlier answer",
+			input:       "12\n(1+)\nans / 4\nq\n",
+			want:        []string{"결과: 12\n", "수식의 문법이나 괄호를 확인해 주세요.", "결과: 3\n"},
+			wantResults: 2,
+		},
+		{
+			name:        "signed decimal exponent",
+			input:       "+\n +1e-3 \n -2e-3 \nq\n",
+			want:        []string{"결과: -0.001\n"},
+			wantResults: 1,
+		},
+		{
 			name:  "quit stops reading",
 			input: "q\n2^5\n",
 			want:  []string{"[DEG] 수식:"},

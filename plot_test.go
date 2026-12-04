@@ -53,6 +53,13 @@ func TestPlotHTTP(t *testing.T) {
 		status        int
 		message       string
 	}{
+		{"empty request", "", http.StatusBadRequest, "각도 단위"},
+		{"trailing JSON", "{\"mode\":\"rad\"}{}", http.StatusBadRequest, "각도 단위"},
+		{"non-numeric range", "{\"expression\":\"x\",\"mode\":\"rad\",\"min\":\"0\",\"max\":2}", http.StatusBadRequest, "각도 단위"},
+		{"equal range", "{\"expression\":\"x\",\"mode\":\"rad\",\"min\":2,\"max\":2}", http.StatusBadRequest, "x 시작값"},
+		{"range limit endpoints", "{\"expression\":\"x\",\"mode\":\"rad\",\"min\":-1e9,\"max\":1e9}", http.StatusOK, ""},
+		{"negative infinity from decimal syntax", "{\"expression\":\"x\",\"mode\":\"rad\",\"min\":-1e400,\"max\":2}", http.StatusBadRequest, "각도 단위"},
+		{"undefined previous answer", "{\"expression\":\"ans+x\",\"mode\":\"rad\",\"min\":-2,\"max\":2}", http.StatusUnprocessableEntity, "아직 이전 계산 결과"},
 		{"success", "{\"expression\":\" x^2 \",\"mode\":\"rad\",\"min\":-2,\"max\":2}", http.StatusOK, ""},
 		{"invalid mode", "{\"expression\":\"x\",\"mode\":\"other\"}", http.StatusBadRequest, "각도 단위"},
 		{"missing range", "{\"expression\":\"x\",\"mode\":\"rad\",\"min\":0}", http.StatusBadRequest, "x 시작값"},
@@ -79,5 +86,39 @@ func TestPlotHTTP(t *testing.T) {
 				t.Errorf("expected 201 points and no error, got %d points and %q", len(reply.Points), reply.Error)
 			}
 		})
+	}
+}
+
+func TestPlotIdentitySamples(t *testing.T) {
+	points, err := samplePlot("x", false, -3, 7)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for index, point := range points {
+		want := -3 + float64(index)*0.05
+		if math.Abs(point.X-want) > 1e-12 || point.Y == nil || *point.Y != point.X {
+			t.Fatalf("sample %d has x=%g and y=%v, want the identity at x=%g", index, point.X, point.Y, want)
+		}
+		if index > 0 && point.X <= points[index-1].X {
+			t.Fatalf("sample %d is out of order", index)
+		}
+	}
+}
+
+func TestPlotSquareRootDomainSamples(t *testing.T) {
+	points, err := samplePlot("sqrt(x)", false, -1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, point := range points {
+		if point.X < 0 {
+			if point.Y != nil {
+				t.Fatalf("sqrt(%g) should have a gap", point.X)
+			}
+			continue
+		}
+		if point.Y == nil || *point.Y != math.Sqrt(point.X) {
+			t.Fatalf("missing or invalid square root at x=%g", point.X)
+		}
 	}
 }
