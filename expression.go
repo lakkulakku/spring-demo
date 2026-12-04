@@ -131,13 +131,18 @@ type parser struct {
 	kind    byte
 	degrees bool
 	answer  *number
+	x       *float64
 }
 
 func evaluate(expression string, degrees bool, answer *number) (number, error) {
+	return evaluateExpression(expression, degrees, answer, nil)
+}
+
+func evaluateExpression(expression string, degrees bool, answer *number, x *float64) (number, error) {
 	if len(expression) > 1000 {
 		return number{}, errors.New("수식은 1000바이트 이내로 입력해 주세요.")
 	}
-	p := parser{rest: expression, degrees: degrees, answer: answer}
+	p := parser{rest: expression, degrees: degrees, answer: answer, x: x}
 	p.next()
 	result, err := p.expression(1)
 	if err == nil && p.token != "" {
@@ -245,6 +250,11 @@ func (p *parser) operand() (number, error) {
 			return realNumber(math.E)
 		case "tau":
 			return realNumber(2 * math.Pi)
+		case "x":
+			if p.x == nil {
+				return number{}, errors.New("x는 그래프 모드에서 사용할 수 있습니다.")
+			}
+			return realNumber(*p.x)
 		case "ans":
 			if p.answer == nil {
 				return number{}, errors.New("아직 이전 계산 결과가 없습니다.")

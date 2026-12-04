@@ -84,6 +84,7 @@ func TestEvaluateErrors(t *testing.T) {
 		{name: "invalid combination", expression: "comb(2, 3)", message: "r은 n 이하여야 합니다"},
 		{name: "integer overflow guard", expression: "2^(2^20)", want: errRange},
 		{name: "float overflow", expression: "exp(1000)", want: errRange},
+		{name: "graph variable outside graph", expression: "x + 1", message: "그래프 모드"},
 		{name: "previous answer unavailable", expression: "ans", message: "아직 이전 계산 결과가 없습니다"},
 		{name: "invalid operand", expression: "[2]", want: errSyntax},
 		{name: "unknown constant", expression: "unknown + 2", message: "알 수 없는 이름"},

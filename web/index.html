@@ -7,6 +7,7 @@
   <title>공학 계산기</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/calculator.js" defer></script>
+  <script src="/plot.js" defer></script>
 </head>
 <body>
   <main class="workspace">
@@ -14,7 +15,11 @@
       <span class="mark" aria-hidden="true">x²</span>
       <h1>공학 계산기</h1>
     </header>
-    <div class="layout">
+    <nav class="view-switcher" aria-label="계산기 모드">
+      <a href="#calculate" aria-current="true">공학 계산</a>
+      <a href="#graph">함수 그래프</a>
+    </nav>
+    <div class="layout" id="calculator-view">
       <form class="calculator" id="calculator">
         <div class="screen">
           <div class="screen-header">
@@ -79,6 +84,52 @@
         <ol id="history-list"></ol>
       </aside>
     </div>
+    <section id="graph-view" class="plot-layout" aria-label="함수 그래프" hidden>
+      <form class="plot-controls" id="plot-form">
+        <div class="plot-fields">
+          <label class="expression-field">함수 f(x)
+            <input name="expression" type="text" value="sin(x) + cos(2*x)/2" maxlength="1000" required autocomplete="off" spellcheck="false">
+          </label>
+          <label>x 시작
+            <input name="min" type="number" value="-6.28318530718" min="-1000000000" max="1000000000" step="any" required>
+          </label>
+          <label>x 끝
+            <input name="max" type="number" value="6.28318530718" min="-1000000000" max="1000000000" step="any" required>
+          </label>
+          <label><span id="plot-mode-label">각도 단위</span>
+            <select name="mode" aria-labelledby="plot-mode-label"><option value="rad">RAD</option><option value="deg">DEG</option></select>
+          </label>
+          <button type="submit" class="plot-submit">그래프 그리기</button>
+        </div>
+        <div class="plot-examples" aria-label="예제 함수">
+          <button type="button" data-preset="wave">삼각함수</button>
+          <button type="button" data-preset="polynomial">다항함수</button>
+          <button type="button" data-preset="reciprocal">역수 함수</button>
+          <button type="button" data-preset="logarithm">로그 함수</button>
+        </div>
+        <p id="plot-error" role="alert" hidden></p>
+      </form>
+      <div class="plot-results">
+        <section class="chart-panel" aria-labelledby="chart-title">
+          <header class="chart-header">
+            <h2 id="chart-title">그래프</h2>
+            <output id="plot-coordinate" aria-label="선택된 좌표">그래프에서 좌표를 선택하세요.</output>
+          </header>
+          <canvas id="plot-canvas" role="img" aria-label="함수 곡선과 x, y 좌표축"></canvas>
+          <label class="plot-slider" for="plot-slider">표본 탐색
+            <input type="range" id="plot-slider" min="0" max="200" value="100" disabled>
+          </label>
+        </section>
+        <aside class="sample-panel">
+          <h2 id="sample-title">표본값</h2>
+          <table aria-labelledby="sample-title">
+            <thead><tr><th scope="col">x</th><th scope="col">f(x)</th></tr></thead>
+            <tbody id="plot-samples"></tbody>
+          </table>
+          <p id="sample-note">그래프를 그리면 표본값을 표시합니다.</p>
+        </aside>
+      </div>
+    </section>
   </main>
 </body>
 </html>

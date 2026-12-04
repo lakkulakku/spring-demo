@@ -50,29 +50,32 @@ func guiHandler() http.Handler {
 	mux.HandleFunc("GET /calculator.js", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFileFS(w, r, guiFiles, "web/calculator.js")
 	})
+	mux.HandleFunc("GET /plot.js", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFileFS(w, r, guiFiles, "web/plot.js")
+	})
 	mux.HandleFunc("POST /calculate", calculateHTTP)
+	mux.HandleFunc("POST /plot", plotHTTP)
 	return mux
 }
 
 func calculateHTTP(w http.ResponseWriter, r *http.Request) {
 	var req calculationRequest
-	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 24*1024))
-	if err != nil || json.Unmarshal(body, &req) != nil || (req.Mode != "deg" && req.Mode != "rad") {
-		writeCalculation(w, http.StatusBadRequest, calculationResponse{Error: "수식과 각도 단위를 확인해 주세요."})
+	if !readGUIRequest(w, r, &req) || (req.Mode != "deg" && req.Mode != "rad") {
+		writeGUIResponse(w, http.StatusBadRequest, calculationResponse{Error: "수식과 각도 단위를 확인해 주세요."})
 		return
 	}
 	var previous *number
 	if req.Answer != "" {
 		value, err := parseGUIAnswer(req.Answer)
 		if err != nil {
-			writeCalculation(w, http.StatusBadRequest, calculationResponse{Error: "이전 결과를 사용할 수 없습니다."})
+			writeGUIResponse(w, http.StatusBadRequest, calculationResponse{Error: "이전 결과를 사용할 수 없습니다."})
 			return
 		}
 		previous = &value
 	}
 	result, err := evaluate(strings.TrimSpace(req.Expression), req.Mode == "deg", previous)
 	if err != nil {
-		writeCalculation(w, http.StatusUnprocessableEntity, calculationResponse{Error: err.Error()})
+		writeGUIResponse(w, http.StatusUnprocessableEntity, calculationResponse{Error: err.Error()})
 		return
 	}
 	response := calculationResponse{Result: result.String()}
@@ -82,7 +85,7 @@ func calculateHTTP(w http.ResponseWriter, r *http.Request) {
 		// Preserve the exact floating-point value and its type between requests.
 		response.Answer = strconv.FormatFloat(result.real, 'e', -1, 64)
 	}
-	writeCalculation(w, http.StatusOK, response)
+	writeGUIResponse(w, http.StatusOK, response)
 }
 
 func parseGUIAnswer(text string) (number, error) {
@@ -103,8 +106,13 @@ func parseGUIAnswer(text string) (number, error) {
 	return integerNumber(value)
 }
 
-func writeCalculation(w http.ResponseWriter, status int, result calculationResponse) {
+func writeGUIResponse(w http.ResponseWriter, status int, result any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(result)
+}
+
+func readGUIRequest(w http.ResponseWriter, r *http.Request, target any) bool {
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 24*1024))
+	return err == nil && json.Unmarshal(body, target) == nil
 }

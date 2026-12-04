@@ -17,6 +17,7 @@ func TestGUIAssets(t *testing.T) {
 		{"/", "text/html", "공학 계산기"},
 		{"/style.css", "text/css", ".keypads"},
 		{"/calculator.js", "javascript", "addHistory"},
+		{"/plot.js", "javascript", "drawChart"},
 	} {
 		t.Run(tc.path, func(t *testing.T) {
 			rec := httptest.NewRecorder()
