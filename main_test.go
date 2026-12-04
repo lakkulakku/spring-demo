@@ -119,7 +119,7 @@ func TestRunCommandReportsInputFailure(t *testing.T) {
 	var stderr strings.Builder
 	var exitCodes []int
 	readError := errors.New("input failure")
-	runCommand(failingReader{err: readError}, io.Discard, &stderr, func(code int) {
+	runCommand(nil, failingReader{err: readError}, io.Discard, &stderr, func(code int) {
 		exitCodes = append(exitCodes, code)
 	})
 	if len(exitCodes) != 1 || exitCodes[0] != 1 {

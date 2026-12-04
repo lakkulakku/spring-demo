@@ -123,10 +123,21 @@ func run(reader io.Reader, output io.Writer) error {
 }
 
 func main() {
-	runCommand(os.Stdin, os.Stdout, os.Stderr, os.Exit)
+	runCommand(os.Args[1:], os.Stdin, os.Stdout, os.Stderr, os.Exit)
 }
 
-func runCommand(input io.Reader, output, errorOutput io.Writer, exit func(int)) {
+func runCommand(args []string, input io.Reader, output, errorOutput io.Writer, exit func(int)) {
+	if len(args) > 0 && args[0] == "-gui" {
+		address := "127.0.0.1:3000"
+		if len(args) > 1 {
+			address = args[1]
+		}
+		if err := serveGUI(address, output); err != nil {
+			fmt.Fprintln(errorOutput, "GUI를 시작할 수 없습니다:", err)
+			exit(1)
+		}
+		return
+	}
 	if err := run(input, output); err != nil {
 		fmt.Fprintln(errorOutput, "입력을 읽을 수 없습니다:", err)
 		exit(1)

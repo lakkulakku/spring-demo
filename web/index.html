@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111716">
+  <title>공학 계산기</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/calculator.js" defer></script>
+</head>
+<body>
+  <main class="workspace">
+    <header class="page-header">
+      <span class="mark" aria-hidden="true">x²</span>
+      <h1>공학 계산기</h1>
+    </header>
+    <div class="layout">
+      <form class="calculator" id="calculator">
+        <div class="screen">
+          <div class="screen-header">
+            <label for="expression">수식</label>
+            <fieldset class="angle">
+              <legend class="visually-hidden">각도 단위</legend>
+              <label title="도"><input type="radio" name="mode" value="deg" checked><span>DEG</span></label>
+              <label title="라디안"><input type="radio" name="mode" value="rad"><span>RAD</span></label>
+            </fieldset>
+          </div>
+          <input id="expression" name="expression" type="text" placeholder="예: sin(30) + 2^3" maxlength="1000" autocomplete="off" spellcheck="false">
+          <output id="result" for="expression" aria-live="polite">0</output>
+        </div>
+        <div class="keypads" id="keypads">
+          <div class="scientific keypad" role="group" aria-label="공학 함수">
+            <button type="button" data-insert="sin(">sin</button>
+            <button type="button" data-insert="cos(">cos</button>
+            <button type="button" data-insert="tan(">tan</button>
+            <button type="button" data-insert="asin(">asin</button>
+            <button type="button" data-insert="acos(">acos</button>
+            <button type="button" data-insert="atan(">atan</button>
+            <button type="button" data-insert="sqrt(" aria-label="제곱근">√</button>
+            <button type="button" data-insert="ln(">ln</button>
+            <button type="button" data-insert="log(">log</button>
+            <button type="button" data-insert="exp(">exp</button>
+            <button type="button" data-insert="abs(">abs</button>
+            <button type="button" data-insert="fact(" aria-label="팩토리얼">n!</button>
+            <button type="button" data-insert="comb(" aria-label="조합">nCr</button>
+            <button type="button" data-insert="perm(" aria-label="순열">nPr</button>
+            <button type="button" data-insert=",">,</button>
+            <button type="button" data-insert="pi">π</button>
+            <button type="button" data-insert="e">e</button>
+            <button type="button" data-insert="tau">τ</button>
+            <button type="button" data-insert="^">xʸ</button>
+            <button type="button" data-insert="%">mod</button>
+            <button type="button" data-insert="ans">Ans</button>
+          </div>
+          <div class="numeric keypad" role="group" aria-label="숫자와 연산자">
+            <button type="button" data-action="clear" class="utility" aria-label="수식 지우기">AC</button>
+            <button type="button" data-insert="(" class="utility">(</button>
+            <button type="button" data-insert=")" class="utility">)</button>
+            <button type="button" data-action="backspace" class="utility" aria-label="한 글자 지우기">⌫</button>
+            <button type="button" data-insert="7">7</button><button type="button" data-insert="8">8</button><button type="button" data-insert="9">9</button>
+            <button type="button" data-insert="/" class="operator" aria-label="나누기">÷</button>
+            <button type="button" data-insert="4">4</button><button type="button" data-insert="5">5</button><button type="button" data-insert="6">6</button>
+            <button type="button" data-insert="*" class="operator" aria-label="곱하기">×</button>
+            <button type="button" data-insert="1">1</button><button type="button" data-insert="2">2</button><button type="button" data-insert="3">3</button>
+            <button type="button" data-insert="-" class="operator" aria-label="빼기">−</button>
+            <button type="button" data-insert="0">0</button><button type="button" data-insert=".">.</button>
+            <button type="submit" class="equals" aria-label="계산하기">=</button>
+            <button type="button" data-insert="+" class="operator" aria-label="더하기">+</button>
+          </div>
+        </div>
+        <p class="keyboard-tip"><kbd>Enter</kbd> 계산 <span aria-hidden="true">·</span> <kbd>Esc</kbd> 수식 지우기</p>
+      </form>
+      <aside class="history" aria-labelledby="history-title">
+        <header>
+          <h2 id="history-title">계산 기록</h2>
+          <button type="button" id="clear-history" disabled>기록 지우기</button>
+        </header>
+        <p id="empty-history">아직 계산 기록이 없습니다.</p>
+        <ol id="history-list"></ol>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
