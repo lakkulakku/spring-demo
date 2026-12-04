@@ -3,6 +3,7 @@ import json
 import math
 import threading
 import unittest
+from html.parser import HTMLParser
 from http.server import ThreadingHTTPServer
 
 from gui import Handler, MAX_BODY, sample_plot
@@ -51,6 +52,55 @@ class HTTPTests(unittest.TestCase):
                 self.assertEqual(status, 200)
                 self.assertTrue(headers["Content-Type"].startswith(content_type))
                 self.assertIn(content, body.decode())
+
+    def test_graph_presets_match_their_curves(self):
+        class Presets(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.values = {}
+
+            def handle_starttag(self, tag, attrs):
+                attributes = dict(attrs)
+                if "data-preset" in attributes:
+                    self.values[attributes["data-preset"]] = attributes
+
+        expected = {
+            "wave": (0, 0.5),
+            "polynomial": (0, 0),
+            "reciprocal": (0, None),
+            "logarithm": (3, math.log(3)),
+            "quadratic": (0, -4),
+            "absolute": (0, 0),
+            "root": (4, 2),
+            "growth": (0, 1),
+            "decay": (3, math.exp(-3)),
+            "damped": (0, 0),
+            "normal": (0, 1 / math.sqrt(math.tau)),
+            "logistic": (0, 0.5),
+        }
+        status, _, body = self.request("GET", "/")
+        self.assertEqual(status, 200)
+        parser = Presets()
+        parser.feed(body.decode())
+        self.assertEqual(parser.values.keys(), expected.keys())
+        for name, (midpoint_x, midpoint_y) in expected.items():
+            with self.subTest(preset=name):
+                preset = parser.values[name]
+                minimum, maximum = (float(preset[key]) for key in ("data-min", "data-max"))
+                status, reply = self.post("/plot", {
+                    "expression": preset["data-expression"], "mode": preset["data-mode"],
+                    "min": minimum, "max": maximum,
+                })
+                self.assertEqual(status, 200, reply)
+                points = reply["points"]
+                self.assertEqual(len(points), 201)
+                self.assertEqual((points[0]["x"], points[-1]["x"]), (minimum, maximum))
+                midpoint = points[100]
+                self.assertAlmostEqual(midpoint["x"], midpoint_x)
+                if midpoint_y is None:
+                    self.assertIsNone(midpoint["y"])
+                else:
+                    self.assertAlmostEqual(midpoint["y"], midpoint_y)
 
     def test_routing(self):
         for method, path, expected, allow in (

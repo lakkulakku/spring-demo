@@ -2,6 +2,8 @@ const graph = document.querySelector("#graph-view");
 const viewLinks = document.querySelectorAll(".view-switcher a");
 const plotForm = document.querySelector("#plot-form");
 const plotSubmit = plotForm.querySelector("[type=submit]");
+const plotExamples = document.querySelector("#plot-examples");
+const extraExamples = document.querySelector("#extra-plot-examples");
 const plotError = document.querySelector("#plot-error");
 const canvas = document.querySelector("#plot-canvas");
 const slider = document.querySelector("#plot-slider");
@@ -9,13 +11,6 @@ const coordinate = document.querySelector("#plot-coordinate");
 const sampleRows = document.querySelector("#plot-samples");
 const sampleNote = document.querySelector("#sample-note");
 const context = canvas.getContext("2d");
-
-const presets = {
-  wave: ["sin(x) + cos(2*x)/2", -2 * Math.PI, 2 * Math.PI, "rad"],
-  polynomial: ["x^3 - 3*x", -3, 3, "rad"],
-  reciprocal: ["1/x", -5, 5, "rad"],
-  logarithm: ["ln(x)", -2, 8, "rad"],
-};
 
 let points = [];
 let selected = 100;
@@ -182,15 +177,24 @@ canvas.addEventListener("pointermove", (event) => {
 slider.addEventListener("input", () => selectSample(Number(slider.value)));
 new ResizeObserver(drawChart).observe(canvas);
 
-plotForm.addEventListener("click", (event) => {
-  const preset = presets[event.target.dataset.preset];
-  if (!preset || plotSubmit.disabled) return;
-  const [expression, min, max, mode] = preset;
+function applyPreset(control) {
+  const { expression, min, max, mode } = control.dataset;
   plotForm.elements.expression.value = expression;
   plotForm.elements.min.value = min;
   plotForm.elements.max.value = max;
   plotForm.elements.mode.value = mode;
   plotForm.requestSubmit();
+}
+
+plotExamples.addEventListener("click", (event) => {
+  const preset = event.target.closest("button[data-preset]");
+  if (preset && !plotSubmit.disabled) applyPreset(preset);
+});
+
+extraExamples.addEventListener("change", () => {
+  const preset = extraExamples.selectedOptions[0];
+  extraExamples.value = "";
+  if (preset?.dataset.preset && !plotSubmit.disabled) applyPreset(preset);
 });
 
 plotForm.addEventListener("submit", async (event) => {
@@ -199,6 +203,7 @@ plotForm.addEventListener("submit", async (event) => {
   const { expression, mode, min, max } = plotForm.elements;
   const angleMode = mode.value;
   plotSubmit.disabled = true;
+  plotExamples.disabled = true;
   plotError.hidden = true;
   try {
     const response = await fetch("/plot", {
@@ -226,6 +231,7 @@ plotForm.addEventListener("submit", async (event) => {
     plotError.hidden = false;
   } finally {
     plotSubmit.disabled = false;
+    plotExamples.disabled = false;
   }
 });
 

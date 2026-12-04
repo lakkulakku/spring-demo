@@ -119,9 +119,11 @@ kbd { border: 1px solid var(--border); border-radius: 4px; padding: 2px 5px; fon
 .plot-fields .plot-submit { background: var(--accent); color: #182b16; border-color: var(--accent); font-family: inherit; font-weight: 750; }
 .plot-submit:hover:not(:disabled) { filter: brightness(1.12); }
 .plot-submit:disabled { opacity: .6; }
-.plot-examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
-.plot-examples button { padding: 5px 9px; border: 1px solid var(--border); border-radius: 5px; color: #c3d1c4; background: #252f28; font-size: 12px; }
-.plot-examples button:hover { background: #344537; }
+.plot-examples { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; margin: 13px 0 0; padding: 0; border: 0; }
+.plot-examples button, .plot-examples select { min-height: 30px; padding: 5px 9px; border: 1px solid var(--border); border-radius: 5px; color: #c3d1c4; background: #252f28; font-size: 12px; }
+.plot-examples select { max-width: 100%; cursor: pointer; font-family: inherit; }
+.plot-examples button:hover:not(:disabled), .plot-examples select:hover:not(:disabled) { background: #344537; }
+.plot-examples :disabled { opacity: .7; cursor: default; }
 #plot-error { margin: 11px 0 0; color: #ffc2b1; font-size: 13px; }
 .plot-results { grid-template-columns: minmax(0, 1fr) minmax(215px, .38fr); align-items: start; }
 .chart-panel { padding: 15px; }

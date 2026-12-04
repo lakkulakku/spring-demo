@@ -101,12 +101,30 @@
           </label>
           <button type="submit" class="plot-submit">그래프 그리기</button>
         </div>
-        <div class="plot-examples" aria-label="예제 함수">
-          <button type="button" data-preset="wave">삼각함수</button>
-          <button type="button" data-preset="polynomial">다항함수</button>
-          <button type="button" data-preset="reciprocal">역수 함수</button>
-          <button type="button" data-preset="logarithm">로그 함수</button>
-        </div>
+        <fieldset class="plot-examples" id="plot-examples">
+          <legend class="visually-hidden">예제 함수</legend>
+          <button type="button" data-preset="wave" data-expression="sin(x) + cos(2*x)/2" data-min="-6.283185307179586" data-max="6.283185307179586" data-mode="rad">삼각함수</button>
+          <button type="button" data-preset="polynomial" data-expression="x^3 - 3*x" data-min="-3" data-max="3" data-mode="rad">다항함수</button>
+          <button type="button" data-preset="reciprocal" data-expression="1/x" data-min="-5" data-max="5" data-mode="rad">역수 함수</button>
+          <button type="button" data-preset="logarithm" data-expression="ln(x)" data-min="-2" data-max="8" data-mode="rad">로그 함수</button>
+          <select id="extra-plot-examples" aria-label="그래프 예제 더 보기">
+            <option value="" selected disabled>예제 더 보기</option>
+            <optgroup label="기본 곡선">
+              <option value="quadratic" data-preset="quadratic" data-expression="x^2 - 4" data-min="-4" data-max="4" data-mode="rad">포물선</option>
+              <option value="absolute" data-preset="absolute" data-expression="abs(x)" data-min="-5" data-max="5" data-mode="rad">절댓값</option>
+              <option value="root" data-preset="root" data-expression="sqrt(x)" data-min="-2" data-max="10" data-mode="rad">제곱근</option>
+            </optgroup>
+            <optgroup label="성장과 감쇠">
+              <option value="growth" data-preset="growth" data-expression="exp(x)" data-min="-3" data-max="3" data-mode="rad">지수 성장</option>
+              <option value="decay" data-preset="decay" data-expression="exp(-x)" data-min="0" data-max="6" data-mode="rad">지수 감쇠</option>
+              <option value="damped" data-preset="damped" data-expression="exp(-x^2/16)*sin(3*x)" data-min="-10" data-max="10" data-mode="rad">감쇠 진동</option>
+            </optgroup>
+            <optgroup label="분포와 전이">
+              <option value="normal" data-preset="normal" data-expression="exp(-x^2/2)/sqrt(2*pi)" data-min="-5" data-max="5" data-mode="rad">정규분포 밀도</option>
+              <option value="logistic" data-preset="logistic" data-expression="1/(1 + exp(-x))" data-min="-8" data-max="8" data-mode="rad">로지스틱 곡선</option>
+            </optgroup>
+          </select>
+        </fieldset>
         <p id="plot-error" role="alert" hidden></p>
       </form>
       <div class="plot-results">
